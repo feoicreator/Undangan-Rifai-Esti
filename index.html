@@ -40,6 +40,94 @@
         }
         .kunci-scroll { height: 100vh; height: 100svh; overflow: hidden; }
 
+        /* --- PRELOADER (LAYAR LOADING AWAL) --- */
+        .preloader {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            background: radial-gradient(circle at center, #fffaf3 0%, #f1e6d6 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+        .preloader.selesai {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .preloader-lingkaran {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+        .preloader-spinner {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(140, 115, 85, 0.18);
+            border-top-color: #8c7355;
+            border-right-color: #d4af37;
+            animation: putarPreloader 1.2s linear infinite;
+        }
+        .preloader-ring-dalam {
+            position: absolute;
+            inset: 9px;
+            border-radius: 50%;
+            border: 1px dashed rgba(140, 115, 85, 0.35);
+            animation: putarPreloader 9s linear infinite reverse;
+        }
+        .preloader-inisial {
+            font-family: 'MonimerSerif', serif;
+            font-size: 1.9em;
+            color: #4a3623;
+            letter-spacing: 1px;
+            line-height: 1;
+            padding-top: 2px;
+        }
+        .preloader-nama {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a3623;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 0 0 18px 0;
+            text-align: center;
+        }
+        .preloader-bar-wadah {
+            width: 190px;
+            height: 4px;
+            background-color: rgba(140, 115, 85, 0.18);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .preloader-bar-isi {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #8c7355, #d4af37);
+            border-radius: 99px;
+            transition: width 0.25s ease;
+        }
+        .preloader-teks {
+            font-size: 11px;
+            font-weight: 550;
+            color: #6e5a42;
+            letter-spacing: 0.4px;
+            margin: 0;
+        }
+        @keyframes putarPreloader {
+            100% { transform: rotate(360deg); }
+        }
+
         /* --- WARNA OVERLAY & GRADASI PATAHAN --- */
         .overlay-standar { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255, 248, 240, 0.85); z-index: 1; pointer-events: none; }
         .transisi-seamless { position: absolute; top: 0; left: 0; width: 100%; height: 150px; background: linear-gradient(to bottom, rgba(255, 248, 240, 1) 0%, rgba(255, 248, 240, 0) 100%); z-index: 2; pointer-events: none; }
@@ -163,6 +251,20 @@
     </style>
 </head>
 <body>
+
+    <!-- LAYAR LOADING AWAL (PRELOADER) -->
+    <div id="preloader" class="preloader">
+        <div class="preloader-lingkaran">
+            <div class="preloader-spinner"></div>
+            <div class="preloader-ring-dalam"></div>
+            <span class="preloader-inisial" id="preloaderInisial">&amp;</span>
+        </div>
+        <p class="preloader-nama" id="preloaderNama">Undangan Pernikahan</p>
+        <div class="preloader-bar-wadah">
+            <div class="preloader-bar-isi" id="preloaderBar"></div>
+        </div>
+        <p class="preloader-teks"><span id="preloaderStatus">Memuat undangan...</span> <strong id="preloaderPersen">0%</strong></p>
+    </div>
     
     <audio id="laguLatar" loop preload="auto">
         <source id="sourceLagu" src="" type="audio/mpeg">
@@ -189,7 +291,7 @@
             <p class="teks-sambutan">Tanpa Mengurangi Rasa Hormat, Kami Mengundang Bapak/Ibu/Saudara/i untuk Hadir di Acara Kami.</p>
             <p class="teks-kepada">Kepada:</p>
             <p class="nama-tamu" id="namaTamuUndangan">Bapak/Ibu/Saudara/i</p>
-            <button id="btnBukaUndangan" class="tombol-buka">Buka Undangan</button>
+            <button id="btnBukaUndangan" class="tombol-buka" disabled>Buka Undangan</button>
         </div>
 
         <!-- FRAME 1 (AR-RUM) -->
@@ -473,8 +575,13 @@
                 document.getElementById("namaTamuUndangan").innerText = "Bapak/Ibu/Saudara/i";
             }
 
-            // --- INJEKSI DATA LAINNYA ---
+            // --- INJEKSI DATA KE PRELOADER & UNDANGAN ---
             const namaGabungan = DataKlien.panggilanPria + " & " + DataKlien.panggilanWanita;
+            const inisialPria = DataKlien.panggilanPria.trim().charAt(0).toUpperCase();
+            const inisialWanita = DataKlien.panggilanWanita.trim().charAt(0).toUpperCase();
+            document.getElementById("preloaderInisial").innerText = inisialPria + " & " + inisialWanita;
+            document.getElementById("preloaderNama").innerText = namaGabungan;
+
             document.getElementById("titleWeb").innerText = "Undangan Pernikahan " + namaGabungan;
             document.getElementById("namaMempelaiUtama").innerText = namaGabungan;
             document.getElementById("namaMempelaiFrame1").innerText = namaGabungan;
@@ -537,6 +644,70 @@
             document.getElementById("galeri7").src = DataKlien.fotoGaleri7;
             document.getElementById("galeri8").src = DataKlien.fotoGaleri8;
             document.getElementById("galeri9").src = DataKlien.fotoGaleri9;
+
+            // --- LOGIKA PRELOADER (MELACAK SELURUH GAMBAR & ASET) ---
+            const preloader = document.getElementById('preloader');
+            const preloaderBar = document.getElementById('preloaderBar');
+            const preloaderPersen = document.getElementById('preloaderPersen');
+            const preloaderStatus = document.getElementById('preloaderStatus');
+            const btnBuka = document.getElementById('btnBukaUndangan');
+
+            const semuaGambar = Array.from(document.querySelectorAll('img')).filter(img => {
+                const src = img.getAttribute('src');
+                return src && src.trim() !== '';
+            });
+
+            const totalAset = semuaGambar.length;
+            let asetSelesai = 0;
+            let loadingSudahTutup = false;
+
+            function perbaruiProgress(persen) {
+                const nilai = Math.min(100, Math.max(0, Math.round(persen)));
+                preloaderBar.style.width = nilai + '%';
+                preloaderPersen.innerText = nilai + '%';
+            }
+
+            function tutupPreloader() {
+                if (loadingSudahTutup) return;
+                loadingSudahTutup = true;
+                perbaruiProgress(100);
+                preloaderStatus.innerText = 'Siap dibuka';
+                btnBuka.disabled = false;
+
+                setTimeout(() => {
+                    preloader.classList.add('selesai');
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 750);
+                }, 350);
+            }
+
+            function catatSatuAset() {
+                if (loadingSudahTutup) return;
+                asetSelesai++;
+                if (totalAset > 0) {
+                    perbaruiProgress((asetSelesai / totalAset) * 100);
+                }
+                if (asetSelesai >= totalAset) {
+                    tutupPreloader();
+                }
+            }
+
+            if (totalAset === 0) {
+                tutupPreloader();
+            } else {
+                semuaGambar.forEach(img => {
+                    if (img.complete) {
+                        catatSatuAset();
+                    } else {
+                        img.addEventListener('load', catatSatuAset, { once: true });
+                        img.addEventListener('error', catatSatuAset, { once: true });
+                    }
+                });
+            }
+
+            // Batas pengaman (10 detik = 10000 ms) agar tamu dengan sinyal lambat tidak terjebak
+            setTimeout(tutupPreloader, 10000);
         });
 
         // --- LOGIKA SISTEM ---
